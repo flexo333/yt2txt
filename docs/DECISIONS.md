@@ -7,6 +7,13 @@ in under ten lines. If a choice is obvious from reading the code, it does not be
 The five entries below were reconstructed on 2026-07-30 from the code and from CLAUDE.md,
 and dated to the commit that shipped each choice rather than to the day it was argued.
 
+## 2026-11-29 — Agent instructions split: rules in `AGENTS.md`, narrative in `docs/ARCHITECTURE.md`
+
+**Context:** `AGENTS.md` had grown to 36 KB (~9k tokens) and tripped a too-large warning. 83% of it was `## Architecture` and `## Things that will bite you`, and most of the latter's bulk was rationale already written up here.
+**Options:** (a) leave it and accept the warning; (b) move the gotchas out to a doc read on demand; (c) keep every rule resident and move only the layer-by-layer narrative out.
+**Choice:** (c), at 22 KB. The gotchas are the content whose whole value is being in context before an agent acts, so they stay; the architecture tour is lookup material. Each gotcha now states the rule and cites its decision entry here instead of restating the argument.
+**Consequences:** Rationale lives in exactly one place, so this file is now load-bearing rather than a nice-to-have. A new gotcha should be written as rule + citation; if it needs a paragraph of why, that paragraph belongs here. `CLAUDE.md` is a symlink to `AGENTS.md`, so both agent toolchains read the same file.
+
 ## 2026-11-24 — Serve the API same-origin at `/api/*` (GETs only)
 
 **Context:** The history fetch spent 565 ms on DNS + TCP + TLS to the Function URL, a second origin, before it could ask for anything.
