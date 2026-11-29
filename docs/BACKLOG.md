@@ -9,6 +9,7 @@ One line per item, each pointing at the code it came from.
 
 ## Next
 
+- Video categories and category browsing: a fixed 15-entry taxonomy in the summarise response schema, category chips on cards, and `/categories` + `/category/<slug>` routes filtering the loaded history — design is settled, next step is the plan (`docs/superpowers/specs/2026-09-02-categories-design.md`)
 - A cache hit returns the stored summary whatever model was asked for, labelled with the old model — either say so in the UI or key the cache on `(videoId, model)` (`backend/summarise/handler.js:109`)
 - The selected person lives in `useState`, not the URL, so it is the only view in the app you cannot link to or refresh — `/people/<name>` would finish the History-API migration (`src/pages/People.jsx:12`)
 
