@@ -23,6 +23,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+      # Same major as the Lambda runtime (nodejs24.x in infra/pulumi/__main__.py),
+      # so the smoke tests run on what production runs.
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
       - uses: pulumi/actions@v7
 
       # Pure-module smoke tests — no deps, no AWS. Gates the deploy.

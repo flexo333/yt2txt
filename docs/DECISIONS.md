@@ -104,3 +104,10 @@ and dated to the commit that shipped each choice rather than to the day it was a
 **Options:** Edit the two lists in place and leave the filter untested; pin the whole catalog as a hand-kept list and drop the live fetch; split the pure half out and test it.
 **Choice:** Split `isWantedModel`/`filterModels`/`FALLBACK_MODELS` into `models-pure.js` (the pattern already used by `people-pure`, `backfill-pure`, `dispatch-pure`, `media-pure`), add `models-pure.test.mjs`, add `omni` to the exclusion list, and refresh both fallback lists — `-latest` aliases first, pinned newest-of-tier next, the 2.5 pair as an anchor.
 **Consequences:** `models.js` re-exports the three names, so no import site changed. Gemini Omni would otherwise have matched gemini+flash and reached the dropdown. The Gemini 4 releases (Neon, Hydrogen, Carbon, Argon) carry no tier word, so a name filter cannot place them and none is offered — whether Hydrogen should be is a backlog question, not a silent widening of the filter.
+
+## 2026-12-10 — Node 24 runtime, AWS SDK bundled rather than borrowed
+
+**Context:** Both Lambdas ran `nodejs20.x` (Node 20 end-of-life April 2026), and the code imported `@aws-sdk/*` without declaring it, so the SDK version was whatever the Lambda runtime bundled.
+**Options:** `nodejs22.x` (end-of-life April 2027, only months away) or `nodejs24.x` (April 2028); keep relying on the runtime's SDK, or declare and ship it.
+**Choice:** `nodejs24.x`, with `node:24-alpine` in compose and `setup-node` 24 in both workflows so tests, builds and production share one major. `@aws-sdk/client-dynamodb`, `lib-dynamodb` and `client-lambda` are pinned exactly in `backend/summarise/package.json`, like `@google/genai`.
+**Consequences:** A runtime bump no longer changes the SDK underneath the code. The zip grows to about 9 MB (`node_modules` about 56 MB unzipped), well inside Lambda's 50 MB / 250 MB limits. The SDK now upgrades only when the pin is bumped.
