@@ -107,6 +107,9 @@ Three layers, each with one source of truth:
   output goes stale and the deployed site points at a dead URL. `make infra-refresh` resyncs.
 - **Lambda arch**: `backend/summarise/node_modules/` must be built on `linux/amd64` (the
   `node-lambda` compose service pins the platform). Never `npm install` there from host macOS.
+  The AWS SDK is a declared, exactly-pinned dependency there, not the copy the `nodejs24.x`
+  runtime bundles — add any new `@aws-sdk/*` client to `package.json` too, or it will
+  silently resolve to the runtime's version.
 - **CORS**: `allow_origins` on the Function URL is hardcoded to
   `https://yt2txt.willbright.link` and `http://localhost:5173`. Any other origin (preview
   deploys, alternate dev ports) must be added in `__main__.py` and re-applied. It looks
@@ -201,13 +204,12 @@ Three layers, each with one source of truth:
   emits absolute asset paths. `/share` additionally relies on that mapping preserving the
   query string. **Never set `base: './'` in the Vite config** — assets would resolve relative
   to the route and break every non-root URL.
-- **`handler.js` and `people.js` cannot be imported by local `node`**: both statically
-  `import` `@aws-sdk/*`, which the Lambda runtime provides and which are therefore
-  deliberately absent from `package.json` and `node_modules` (only `@google/genai` and its
-  deps are installed). `node --check <file>` works (syntax only), but importing or running
-  them locally fails. To smoke-test pure logic, run a verbatim copy of the function in a
-  `node --input-type=module -e '...'` snippet, and verify full handler behaviour at deploy
-  time. Worked examples are in `docs/superpowers/`.
+- **`handler.js` and `people.js` need `node_modules` to import**: they statically `import`
+  `@aws-sdk/*` and `@google/genai`, so bare `node` can only `node --check` them until
+  `npm ci` has run in `backend/summarise/`. After that, `web.js` and `worker.js` import
+  cleanly (set `DYNAMODB_TABLE` to any value), but calling a handler still reaches real AWS
+  and Gemini, so verify full handler behaviour at deploy time. Pure logic belongs in the
+  dependency-free `*-pure.js` modules, which `node --test` covers without any install.
 - **`make dev` does not publish port 5173**: it runs
   `docker compose run --rm --service-ports node npm run dev -- --host`, but the `node`
   service declares no `ports:` mapping, so `--service-ports` publishes nothing and Vite is

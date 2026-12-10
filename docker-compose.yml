@@ -1,6 +1,6 @@
 services:
   node:
-    image: node:20-alpine
+    image: node:24-alpine
     working_dir: /app
     volumes:
       - .:/app
@@ -12,7 +12,7 @@ services:
       VITE_LAMBDA_URL: ${VITE_LAMBDA_URL:-}
 
   node-lambda:
-    image: node:20-alpine
+    image: node:24-alpine
     platform: linux/amd64
     working_dir: /lambda
     volumes:

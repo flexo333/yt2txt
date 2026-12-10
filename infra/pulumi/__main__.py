@@ -207,7 +207,7 @@ summarise_zip = _lambda_archive("../../backend/summarise")
 
 worker_fn = aws.lambda_.Function(
     "summarise-worker",
-    runtime="nodejs20.x",
+    runtime="nodejs24.x",
     handler="worker.handler",
     role=worker_role.arn,
     code=summarise_zip,
@@ -247,7 +247,7 @@ aws.iam.RolePolicy(
 # in five minutes instead of fifteen.
 summarise_fn = aws.lambda_.Function(
     "summarise",
-    runtime="nodejs20.x",
+    runtime="nodejs24.x",
     handler="web.handler",
     role=lambda_role.arn,
     code=summarise_zip,
